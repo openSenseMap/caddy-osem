@@ -1,0 +1,30 @@
+name: build
+on:
+  schedule: [{ cron: '11 11 * * *' }]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: stable, cache: false }
+      - id: v
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          tag=$(gh release view -R caddyserver/caddy --json tagName -q .tagName)
+          rel="${tag}-$(go env GOVERSION)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "rel=$rel" >> "$GITHUB_OUTPUT"
+          gh release view "$rel" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 && echo "skip=true" >> "$GITHUB_OUTPUT" || true
+      - if: steps.v.outputs.skip != 'true'
+        run: ./build.sh "${{ steps.v.outputs.tag }}" && ./test.sh
+      - if: steps.v.outputs.skip != 'true'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          sha256sum caddy > caddy.sha256
+          gh release create "${{ steps.v.outputs.rel }}" caddy caddy.sha256 \
+            --title "${{ steps.v.outputs.rel }}" \
+            --notes "Caddy ${{ steps.v.outputs.tag }} + TLS_RSA_WITH_AES_{128,256}_CBC_SHA"
