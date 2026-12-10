@@ -1,6 +1,6 @@
 # caddy-osem
 
-Stock [Caddy](https://github.com/caddyserver/caddy) plus two legacy TLS 1.2 cipher suites, for the openSenseMap gateway (osem-gateway-01):
+Stock [Caddy](https://github.com/caddyserver/caddy) plus two legacy TLS 1.2 cipher suites, for the openSenseMap gateway:
 
 - `TLS_RSA_WITH_AES_128_CBC_SHA`
 - `TLS_RSA_WITH_AES_256_CBC_SHA`
